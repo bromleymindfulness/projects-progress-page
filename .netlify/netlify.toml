@@ -1,0 +1,26 @@
+plugins = []
+headers = []
+redirects = []
+
+[functions]
+
+[functions."*"]
+
+[build]
+publish = "/Users/robertmitchell/Dropbox/src/business-ecosystem/projects-progress"
+publishOrigin = "default"
+base = "/Users/robertmitchell/Dropbox/src/business-ecosystem/projects-progress"
+
+[build.environment]
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]

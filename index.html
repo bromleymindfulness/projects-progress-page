@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Projects</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Projects">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0a0a0a; color: #d4d4d8;
+    max-width: 480px; margin: 0 auto; padding: 20px 16px;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .header h1 { font-size: 18px; font-weight: 700; color: #fafafa; }
+  .header .sub { font-size: 11px; color: #404040; margin-top: 2px; }
+  .sub-warn { color: #fbbf24 !important; font-style: italic; }
+  .btn {
+    background: none; border: 1px solid #222; border-radius: 6px;
+    padding: 8px 12px; color: #6b7280; font-size: 11px; font-weight: 500;
+    cursor: pointer; min-height: 44px; min-width: 44px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn:active { background: #111; }
+
+  /* Error */
+  .error { padding: 12px; background: #1a0e0e; border-radius: 8px; font-size: 12px; color: #f87171; margin-bottom: 16px; }
+
+  /* Group */
+  .group { margin-bottom: 28px; }
+  .group-label {
+    font-size: 11px; font-weight: 700; color: #525252;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 4px; padding-bottom: 6px;
+  }
+  .group-count {
+    margin-left: 8px; font-size: 10px; font-weight: 500;
+    color: #3f3f46; background: #161616; padding: 1px 6px; border-radius: 8px;
+  }
+
+  /* Project card */
+  .project { padding: 14px 0; border-bottom: 1px solid #1a1a1a; }
+  .project-header {
+    display: flex; align-items: flex-start; gap: 10px;
+    min-height: 44px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .project-body { flex: 1; min-width: 0; }
+  .project-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .project-name {
+    font-size: 14px; font-weight: 600; color: #e4e4e7;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .project-time { font-size: 11px; color: #525252; flex-shrink: 0; }
+  .project-status { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .chevron {
+    color: #404040; font-size: 10px; margin-top: 6px; flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* Expandable detail */
+  .detail { display: none; padding: 10px 0 2px 18px; }
+  .detail.open { display: block; }
+  .detail-summary {
+    font-size: 12.5px; color: #9ca3af; line-height: 1.6;
+  }
+
+  /* History timeline */
+  .history { margin-top: 12px; padding-left: 12px; border-left: 2px solid #1a1a1a; }
+  .history-entry { padding: 8px 0; }
+  .history-entry + .history-entry { border-top: 1px solid #111; }
+  .history-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .history-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .history-status { font-size: 11px; color: #525252; }
+  .history-time { font-size: 11px; color: #3f3f46; }
+  .history-summary {
+    font-size: 12px; color: #6b7280; line-height: 1.5; margin-top: 4px;
+  }
+
+  /* Idle section */
+  .idle-toggle {
+    font-size: 11px; font-weight: 700; color: #333;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-top: 8px; padding: 10px 0; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .idle-toggle:active { color: #444; }
+  .idle-list { display: none; }
+  .idle-list.open { display: block; }
+  .idle-count {
+    font-size: 10px; font-weight: 500;
+    color: #2a2a2a; background: #141414; padding: 1px 6px; border-radius: 8px;
+  }
+  .idle-item { font-size: 12.5px; color: #333; padding: 6px 0 6px 18px; }
+  .idle-chev { font-size: 10px; color: #333; transition: transform 0.15s ease; }
+  .idle-chev.open { transform: rotate(90deg); }
+
+  /* Legend */
+  .legend {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid #141414;
+    display: flex; gap: 14px; flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .legend-label { font-size: 10px; color: #404040; }
+
+  /* Loading */
+  .loading { text-align: center; padding: 40px 0; color: #404040; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Projects</h1>
+    <div class="sub" id="updated">loading…</div>
+  </div>
+  <button class="btn" id="refreshBtn" onclick="load()">↻ Refresh</button>
+</div>
+
+<div id="content"><div class="loading">Loading…</div></div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot" style="background:#34d399"></span><span class="legend-label">In progress</span></div>
+  <div class="legend-item"><span class="legend-dot" style="background:#818cf8"></span><span class="legend-label">Session ended</span></div>
+  <div class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span><span class="legend-label">Paused</span></div>
+  <div class="legend-item"><span class="legend-dot" style="background:#404040"></span><span class="legend-label">Idle</span></div>
+</div>
+
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSCvCIzA4Hp6EZ997BbUQwiykD4d8ur4kL5qKmMS1KrTI8fMz4Ziz1EThTvOt1oyYy0ek1P7VLz3E_b/pub?gid=0&single=true&output=csv";
+const CACHE_KEY = "pp_cache";
+const CACHE_TS_KEY = "pp_cache_ts";
+
+function parseCSV(text) {
+  const results = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    const row = []; let cur = "", q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { if (q && line[i+1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === "," && !q) { row.push(cur.trim()); cur = ""; }
+      else if (c === "\r") {}
+      else cur += c;
+    }
+    row.push(cur.trim());
+    if (row.length >= 4) results.push(row);
+  }
+  return results;
+}
+
+function timeAgo(ts) {
+  const d = new Date(ts), now = new Date(), m = Math.floor((now - d) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + "m ago";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + "h ago";
+  const days = Math.floor(h / 24);
+  if (days === 1) return "yesterday";
+  if (days < 7) return days + "d ago";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+function timeLabel(ts) {
+  const d = new Date(ts), now = new Date(), h = Math.floor((now - d) / 3600000);
+  const ago = timeAgo(ts);
+  if (h >= 24 && h < 168) {
+    const dateStr = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    return ago + " \u00b7 " + dateStr;
+  }
+  return ago;
+}
+
+function dotColor(s) {
+  s = (s || "").toLowerCase();
+  if (s === "in-progress" || s === "session-start") return "#34d399";
+  if (s === "session-end" || s === "completed") return "#818cf8";
+  if (s === "paused") return "#fbbf24";
+  return "#404040";
+}
+
+function statusLabel(s) {
+  s = (s || "").toLowerCase();
+  if (s === "session-start") return "in progress";
+  if (s === "session-end") return "session ended";
+  return s.replace(/-/g, " ");
+}
+
+function normalizeKey(name) {
+  return (name || "").toLowerCase().replace(/[\s_-]+/g, "-").trim();
+}
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+function truncate(text, max) {
+  if (!text || text.length <= max) return text || "";
+  const cut = text.lastIndexOf(" ", max);
+  return text.substring(0, cut > max * 0.6 ? cut : max) + "\u2026";
+}
+
+function hasMeaningSummary(s) {
+  return s && s.length > 2 && s.toLowerCase() !== "no-task" && s.toLowerCase() !== "no active task defined" && !s.toLowerCase().startsWith("no .claude/");
+}
+
+function process(rows) {
+  const projects = {};
+  for (const [ts, source, project, status, summary] of rows) {
+    if (!project || project === "Project") continue;
+    const src = (source || "").toLowerCase();
+    if (src.startsWith("tasks-lite")) continue;
+    const key = normalizeKey(project);
+    if (!projects[key]) projects[key] = { name: project, entries: [], hasClaudeCode: false };
+    projects[key].entries.push({ ts, source: src, status, summary: summary || "" });
+    if (src === "claude-code") projects[key].hasClaudeCode = true;
+    if (!projects[key]._latestTs || new Date(ts) > new Date(projects[key]._latestTs)) {
+      projects[key].name = project;
+      projects[key]._latestTs = ts;
+    }
+  }
+
+  for (const p of Object.values(projects)) {
+    p.entries.sort((a, b) => new Date(b.ts) - new Date(a.ts));
+    p.entries = p.entries.slice(0, 3);
+  }
+
+  const software = [], claude = [], idle = [];
+  for (const p of Object.values(projects)) {
+    const allIdle = p.entries.every(e => (e.status || "").toLowerCase() === "no-task");
+    if (allIdle) { idle.push(p); continue; }
+    if (p.hasClaudeCode) software.push(p); else claude.push(p);
+  }
+
+  const byTime = (a, b) => new Date(b.entries[0].ts) - new Date(a.entries[0].ts);
+  return { software: software.sort(byTime), claude: claude.sort(byTime), idle: idle.sort(byTime) };
+}
+
+function renderGroup(label, items) {
+  if (!items.length) return "";
+  let html = '<div class="group"><div class="group-label">' + label + '<span class="group-count">' + items.length + '</span></div>';
+
+  items.forEach(function(p, i) {
+    var id = label.replace(/\s/g, "") + i;
+    var latest = p.entries[0];
+    var showSummary = hasMeaningSummary(latest.summary);
+    var hasDetail = showSummary || p.entries.length > 1;
+
+    html += '<div class="project">';
+    html += '<div class="project-header"' + (hasDetail ? ' onclick="toggleProject(\'' + id + '\')"' : '') + '>';
+    html += '<span class="dot" style="background:' + dotColor(latest.status) + '"></span>';
+    html += '<div class="project-body">';
+    html += '<div class="project-top"><span class="project-name">' + esc(p.name) + '</span><span class="project-time">' + timeLabel(latest.ts) + '</span></div>';
+    html += '<div class="project-status">' + statusLabel(latest.status) + '</div>';
+    html += '</div>';
+    if (hasDetail) html += '<span class="chevron" id="chev-' + id + '">\u25be</span>';
+    html += '</div>';
+
+    if (hasDetail) {
+      html += '<div class="detail" id="det-' + id + '">';
+
+      if (showSummary) {
+        html += '<div class="detail-summary">' + esc(latest.summary) + '</div>';
+      }
+
+      if (p.entries.length > 1) {
+        var older = p.entries.slice(1);
+        html += '<div class="history">';
+        older.forEach(function(e) {
+          html += '<div class="history-entry">';
+          html += '<div class="history-meta">';
+          html += '<span class="history-dot" style="background:' + dotColor(e.status) + '"></span>';
+          html += '<span class="history-status">' + statusLabel(e.status) + '</span>';
+          html += '<span class="history-time">' + timeLabel(e.ts) + '</span>';
+          html += '</div>';
+          if (hasMeaningSummary(e.summary)) {
+            html += '<div class="history-summary">' + esc(truncate(e.summary, 160)) + '</div>';
+          }
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function toggleProject(id) {
+  var det = document.getElementById("det-" + id);
+  var chev = document.getElementById("chev-" + id);
+  if (det) det.classList.toggle("open");
+  if (chev) chev.classList.toggle("open");
+}
+
+function toggleIdle() {
+  var list = document.getElementById("idle-list");
+  var chev = document.getElementById("idle-chev");
+  if (list) list.classList.toggle("open");
+  if (chev) chev.classList.toggle("open");
+}
+
+function getCached() {
+  try {
+    var text = localStorage.getItem(CACHE_KEY);
+    var ts = localStorage.getItem(CACHE_TS_KEY);
+    if (text && ts) return { text: text, ts: parseInt(ts) };
+  } catch(e) {}
+  return null;
+}
+
+function setCache(text) {
+  try {
+    localStorage.setItem(CACHE_KEY, text);
+    localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+  } catch(e) {}
+}
+
+function render(csvText, source) {
+  var rows = parseCSV(csvText);
+  var data = process(rows.slice(1));
+  var html = "";
+  html += renderGroup("Software Projects", data.software);
+  html += renderGroup("Claude Projects", data.claude);
+
+  if (data.idle.length) {
+    html += '<div class="idle-toggle" onclick="toggleIdle()">';
+    html += 'Idle<span class="idle-count">' + data.idle.length + '</span>';
+    html += '<span class="idle-chev" id="idle-chev">\u25b8</span>';
+    html += '</div>';
+    html += '<div class="idle-list" id="idle-list">';
+    data.idle.forEach(function(p) { html += '<div class="idle-item">' + esc(p.name) + '</div>'; });
+    html += '</div>';
+  }
+
+  document.getElementById("content").innerHTML = html;
+
+  var updatedEl = document.getElementById("updated");
+  if (source === "live") {
+    updatedEl.textContent = "just now";
+    updatedEl.className = "sub";
+  } else {
+    updatedEl.textContent = "cached \u00b7 " + timeAgo(new Date(source).toISOString());
+    updatedEl.className = "sub sub-warn";
+  }
+}
+
+async function load() {
+  var btn = document.getElementById("refreshBtn");
+  btn.textContent = "\u2026";
+  btn.disabled = true;
+
+  var cached = getCached();
+  if (cached) {
+    render(cached.text, new Date(cached.ts).toISOString());
+  }
+
+  try {
+    var res = await fetch(CSV_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    var text = await res.text();
+    setCache(text);
+    render(text, "live");
+  } catch (e) {
+    if (!cached) {
+      document.getElementById("content").innerHTML =
+        '<div class="error">Could not load data: ' + esc(e.message) + '</div>';
+    }
+  }
+  btn.textContent = "\u21bb Refresh";
+  btn.disabled = false;
+}
+
+load();
+</script>
+</body>
+</html>
